@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер: Частина від числа та число за частиною</title>
+    <!-- Підключення Tailwind CSS для сучасного та адаптивного дизайну -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифту Nunito / Inter для зручного читання -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f7ff;
+            color: #1e293b;
+            user-select: none;
+        }
+
+        /* Стилізація дробів */
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 4px;
+        }
+
+        .fraction-line {
+            width: 100%;
+            min-width: 44px;
+            height: 3px;
+            background-color: #334155;
+            margin: 4px 0;
+            border-radius: 2px;
+        }
+
+        /* Поля вводу чисел */
+        .math-input {
+            width: 56px;
+            height: 44px;
+            text-align: center;
+            font-size: 1.35rem;
+            font-weight: 800;
+            border: 3px solid #cbd5e1;
+            border-radius: 12px;
+            background-color: #ffffff;
+            color: #0f172a;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .math-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+            transform: scale(1.05);
+        }
+
+        .math-input.correct {
+            border-color: #22c55e;
+            background-color: #f0fdf4;
+            color: #15803d;
+        }
+
+        .math-input.incorrect {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            color: #b91c1c;
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* Прибираємо стрілочки у input[type=number] */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Плавна поява блоків */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-3 sm:p-6">
+
+    <!-- Верхня панель навігації -->
+    <header class="max-w-4xl w-full mx-auto bg-white rounded-2xl shadow-sm border border-blue-100 p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center text-2xl font-extrabold shadow-md">
+                ½
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-slate-800 leading-tight">Тренажер алгоритмів</h1>
+                <p class="text-xs sm:text-sm text-slate-500 font-semibold">6 клас • Дроби та задачі</p>
+            </div>
+        </div>
+
+        <button id="btn-home" onclick="goHome()" class="hidden px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition flex items-center gap-2 text-sm sm:text-base">
+            <span>🏠</span> До вибору рівня
+        </button>
+    </header>
+
+    <!-- Головний контейнер -->
+    <main class="max-w-4xl w-full mx-auto flex-grow flex flex-col justify-center">
+        
+        <!-- ЕКРАН 1: Вибір рівня -->
+        <section id="screen-menu" class="fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-blue-100 text-center">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">Обери рівень тренування</h2>
+                <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto">
+                    Кожен рівень містить <strong>10 життєвих задач</strong>. Ми будемо розв'язувати їх крок за кроком за чітким алгоритмом!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                <!-- Рівень 1 -->
+                <div onclick="startLevel(1)" class="cursor-pointer bg-white hover:bg-blue-50/70 rounded-3xl p-6 shadow-md border-2 border-blue-200 hover:border-blue-500 transition-all transform hover:-translate-y-1 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-block px-3 py-1 bg-blue-100 text-blue-700 font-extrabold rounded-full text-sm mb-3">
+                            Рівень 1 • 10 задач
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800 mb-2">Частина від числа</h3>
+                        <p class="text-slate-600 text-sm mb-4">
+                            Відоме <strong>ціле число</strong>, шукаємо його частину.
+                        </p>
+                    </div>
+                    <div class="bg-blue-50 rounded-2xl p-3 border border-blue-100 text-center">
+                        <span class="text-xs font-bold text-blue-600 uppercase tracking-wider block mb-1">Алгоритм:</span>
+                        <span class="text-base font-extrabold text-slate-800">Число <span class="text-blue-600 text-xl">×</span> Дріб</span>
+                    </div>
+                </div>
+
+                <!-- Рівень 2 -->
+                <div onclick="startLevel(2)" class="cursor-pointer bg-white hover:bg-emerald-50/70 rounded-3xl p-6 shadow-md border-2 border-emerald-200 hover:border-emerald-500 transition-all transform hover:-translate-y-1 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 font-extrabold rounded-full text-sm mb-3">
+                            Рівень 2 • 10 задач
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800 mb-2">Число за частиною</h3>
+                        <p class="text-slate-600 text-sm mb-4">
+                            Відома <strong>частина</strong>, шукаємо <strong>все ціле число</strong>.
+                        </p>
+                    </div>
+                    <div class="bg-emerald-50 rounded-2xl p-3 border border-emerald-100 text-center">
+                        <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider block mb-1">Алгоритм:</span>
+                        <span class="text-base font-extrabold text-slate-800">Число <span class="text-emerald-600 text-xl">:</span> Дріб</span>
+                    </div>
+                </div>
+
+                <!-- Рівень 3 -->
+                <div onclick="startLevel(3)" class="cursor-pointer bg-white hover:bg-amber-50/70 rounded-3xl p-6 shadow-md border-2 border-amber-200 hover:border-amber-500 transition-all transform hover:-translate-y-1 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-block px-3 py-1 bg-amber-100 text-amber-800 font-extrabold rounded-full text-sm mb-3">
+                            Рівень 3 • 10 задач
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800 mb-2">Мікс задач</h3>
+                        <p class="text-slate-600 text-sm mb-4">
+                            Тренуємось уважно читати умову та <strong>самостійно обирати дію</strong> (<span class="font-bold">×</span> чи <span class="font-bold">:</span>).
+                        </p>
+                    </div>
+                    <div class="bg-amber-50 rounded-2xl p-3 border border-amber-100 text-center">
+                        <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block mb-1">Головне питання:</span>
+                        <span class="text-sm font-extrabold text-slate-800">Шукаємо частину чи ціле?</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЕКРАН 2: Робоча зона тренажера -->
+        <section id="screen-trainer" class="hidden fade-in space-y-4">
+            
+            <!-- Прогрес-бар -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="level-badge" class="px-3 py-1 rounded-full text-sm font-extrabold bg-blue-100 text-blue-700">
+                        Рівень 1
+                    </span>
+                    <span id="task-counter" class="text-sm sm:text-base font-extrabold text-slate-700">
+                        Задача 1 з 10
+                    </span>
+                </div>
+                <div class="w-full bg-slate-100 h-3.5 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: 10%;"></div>
+                </div>
+            </div>
+
+            <!-- Картка-пам'ятка (Алгоритм) -->
+            <div id="algorithm-hint" class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 flex items-center gap-3">
+                <div class="text-2xl sm:text-3xl">💡</div>
+                <div id="algorithm-text" class="text-sm sm:text-base text-indigo-950 font-semibold leading-snug">
+                    <!-- Текст підказки заповнюється через JS -->
+                </div>
+            </div>
+
+            <!-- Умова задачі -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200">
+                <div class="flex items-start gap-3 mb-4">
+                    <span id="task-emoji" class="text-3xl sm:text-4xl bg-slate-100 p-2.5 rounded-2xl">🍎</span>
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Умова задачі</span>
+                        <p id="task-story" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed mt-1">
+                            <!-- Текст задачі -->
+                        </p>
+                    </div>
+                </div>
+
+                <!-- БЛОК ВИБОРУ ДІЇ (Тільки для 3-го рівня) -->
+                <div id="level3-choice-box" class="hidden mt-6 pt-5 border-t-2 border-dashed border-slate-200">
+                    <p class="text-base sm:text-lg font-extrabold text-slate-800 mb-3 text-center">
+                        🤔 Подумай: що нам треба знайти і яку дію оберемо?
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto">
+                        <button onclick="selectOperation('part')" class="p-4 rounded-2xl border-2 border-blue-200 bg-blue-50/50 hover:bg-blue-100 hover:border-blue-500 transition text-left flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-blue-600 text-white font-black text-2xl flex items-center justify-center shrink-0">×</span>
+                            <div>
+                                <div class="font-extrabold text-slate-800">Шукаємо частину</div>
+                                <div class="text-xs sm:text-sm text-slate-600 font-semibold">Будемо множити число на дріб</div>
+                            </div>
+                        </button>
+                        <button onclick="selectOperation('whole')" class="p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100 hover:border-emerald-500 transition text-left flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-black text-2xl flex items-center justify-center shrink-0">:</span>
+                            <div>
+                                <div class="font-extrabold text-slate-800">Шукаємо все ціле</div>
+                                <div class="text-xs sm:text-sm text-slate-600 font-semibold">Будемо ділити число на дріб</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- РОБОЧИЙ ЛАНЦЮЖОК ОБЧИСЛЕНЬ -->
+                <div id="equation-workspace" class="mt-6 pt-6 border-t-2 border-slate-100">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+                        Заповни клітинки за алгоритмом:
+                    </div>
+
+                    <!-- Контейнер для кроків рівняння -->
+                    <div id="steps-container" class="flex flex-wrap items-center gap-y-5 gap-x-2 sm:gap-x-3 text-xl sm:text-2xl font-extrabold text-slate-800 bg-slate-50 p-4 sm:p-6 rounded-2xl border border-slate-200">
+                        <!-- Генерується динамічно для кожного кроку -->
+                    </div>
+
+                    <!-- Повідомлення зворотного зв'язку -->
+                    <div id="feedback-box" class="hidden mt-4 p-4 rounded-2xl font-bold text-base flex items-center gap-3">
+                        <span id="feedback-icon" class="text-2xl"></span>
+                        <span id="feedback-text"></span>
+                    </div>
+
+                    <!-- Кнопки керування -->
+                    <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                        <button id="btn-hint" onclick="showStepHint()" class="px-4 py-3 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold rounded-xl transition text-sm sm:text-base flex items-center gap-2">
+                            <span>🆘</span> Підказка до кроку
+                        </button>
+
+                        <div class="flex items-center gap-3 ml-auto">
+                            <button id="btn-check" onclick="checkCurrentStep()" class="px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-2xl shadow-md hover:shadow-lg transition text-base sm:text-lg flex items-center gap-2">
+                                <span>✅</span> Перевірити крок
+                            </button>
+                            <button id="btn-next" onclick="nextTask()" class="hidden px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-2xl shadow-md hover:shadow-lg transition text-base sm:text-lg flex items-center gap-2">
+                                <span>Наступна задача</span> <span>➡️</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЕКРАН 3: Завершення рівня -->
+        <section id="screen-complete" class="hidden fade-in">
+            <div class="bg-white rounded-3xl p-8 shadow-lg border border-blue-100 text-center max-w-xl mx-auto">
+                <div class="text-6xl mb-4">🏆</div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">Чудова робота!</h2>
+                <p id="complete-message" class="text-slate-600 text-base sm:text-lg mb-6 font-semibold">
+                    Ти успішно пройшов усі 10 задач рівня!
+                </p>
+
+                <div class="bg-blue-50 rounded-2xl p-4 mb-6 border border-blue-100">
+                    <div class="text-sm font-bold text-blue-700">Статистика тренування:</div>
+                    <div id="complete-stats" class="text-xl font-extrabold text-slate-800 mt-1">
+                        Виконано: 10 з 10 задач
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="restartLevel()" class="px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-2xl transition shadow">
+                        🔄 Пройти рівень ще раз
+                    </button>
+                    <button onclick="goHome()" class="px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold rounded-2xl transition">
+                        🏠 Обрати інший рівень
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="max-w-4xl w-full mx-auto text-center text-xs text-slate-400 font-semibold mt-6">
+        Математичний тренажер для 6 класу • Покрокове засвоєння алгоритмів
+    </footer>
+
+    <script>
+        /**
+         * БАЗА ЗАДАЧ (по 10 життєвих задач на кожен рівень з невеликими числами)
+         * type: 'part' (знаходження частини від числа -> множення)
+         * type: 'whole' (знаходження числа за частиною -> ділення)
+         * num: дане в умові число
+         * fracNum: чисельник дробу
+         * fracDen: знаменник дробу
+         * unit: одиниця вимірювання для фінальної відповіді
+         */
+        const TASKS_DB = {
+            // РІВЕНЬ 1: Знаходження частини від числа (Число * Дріб)
+            1: [
+                {
+                    emoji: "🍫",
+                    type: "part",
+                    story: "У плитки шоколаду <strong>12</strong> шматочків. Оленка з'їла <span class='inline-flex items-center px-1.5 py-0.5 bg-blue-100 rounded-lg text-blue-800 font-extrabold'>3/4</span> від усієї плитки. Скільки шматочків з'їла Оленка?",
+                    num: 12, fracNum: 3, fracDen: 4, unit: "шматочків"
+                },
+                {
+                    emoji: "🚶",
+                    type: "part",
+                    story: "Довжина дороги від дому до школи становить <strong>15</strong> хвилин пішки. Максим уже пройшов <span class='inline-flex items-center px-1.5 py-0.5 bg-blue-100 rounded-lg text-blue-800 font-extrabold'>2/3</span> цього часу. Скільки хвилин пройшов Максим?",
+                    num: 15, fracNum: 2, fracDen: 3, unit: "хвилин"
+                },
+                {
+                    emoji: "🍎",
+                    type: "part",
+                    story: "У кошику лежало <strong>20</strong> яблук. Для пирога мама взяла <span class='inline-flex items-center px-1.5 py-0.5 bg-blue-100 rounded-lg text-blue-800 font-extrabold'>2/5</span> усіх яблук. Скільки яблук взяла мама?",
+                    num: 20, fracNum: 2, fracDen: 5, unit: "яблук"
+                },
+                {
+                    emoji: "📖",
+                    type: "part",
+                    story: "У цікавій книжці <strong>24</strong> сторінки. Тарас прочитав <span class='inline-flex items-center px-1.5 py-0.5 bg-blue-100 rounded-lg text-blue-800 font-extrabold'>3/8</span> книжки. Скільки сторінок прочитав Тарас?",
+                    num: 24, fracNum: 3, fracDen: 8, unit: "сторінок"
+                },
+                {
+                    emoji: "💰",
+                    type: "part",
+                    story: "У Сашка було <strong>30</strong> гривень. На морозиво він витратив <span class='inline-flex items-center px-1.5 py-0.5 bg-blue-100 rounded-lg text-blue-800 font-extrabold'>3/5</span> своїх грошей. Скільки гривень коштувало морозиво?",
+                    num: 30, fracNum: 3, fracDen: 5, unit: "грн"
+                },
+                {
+                    emoji: "⚽",
+                    type: "part",
+                    story: "У спортивній секції займається <strong>18</strong> учнів. Із них <span class='inline-flex items-center px-1.5 py-0.5 bg-blue-100 rounded-lg text-blue-800 font-extrabold'>5/6</span> — хлопці. Скільки хлопців у секції?",
+                    num: 18, fracNum: 5, fracDen: 6, unit: "хлопців"
+                },
+                {
+                    emoji: "🌷",
+                    type: "part",
+                    story: "На клумбі розквітло <strong>14</strong> тюльпанів. Червоні тюльпани становлять <span class='inline-flex items-center px-1.5 py-0.5 bg-blue-100 rounded-lg text-blue-800 font-extrabold'>4/7</span> усіх квітів. Скільки червоних тюльпанів на клумбі?",
+                    num: 14, fracNum: 4, fracDen: 7, unit: "тюльпанів"
+                },
+                {
+                    emoji: "🔋",
+                    type: "part",
+                    story: "Повний заряд батареї планшета вистачає на <strong>10</strong> годин роботи. Витратили <span class='inline-flex items-center px-1.5 py-0.5 bg-blue-100 rounded-lg text-blue-800 font-extrabold'>3/5</span> заряду. Скільки годин працював планшет?",
+                    num: 10, fracNum: 3, fracDen: 5, unit: "годин"
+                },
+                {
+                    emoji: "🍕",
+                    type: "part",
+                    story: "Піцу розрізали на <strong>8</strong> рівних шматків. Друзі з'їли <span class='inline-flex items-center px-1.5 py-0.5 bg-blue-100 rounded-lg text-blue-800 font-extrabold'>3/4</span> піци. Скільки шматків піци з'їли друзі?",
+                    num: 8, fracNum: 3, fracDen: 4, unit: "шматків"
+                },
+                {
+                    emoji: "🚌",
+                    type: "part",
+                    story: "Довжина маршруту автобуса <strong>27</strong> кілометрів. Автобус проїхав <span class='inline-flex items-center px-1.5 py-0.5 bg-blue-100 rounded-lg text-blue-800 font-extrabold'>2/9</span> маршруту. Скільки кілометрів проїхав автобус?",
+                    num: 27, fracNum: 2, fracDen: 9, unit: "км"
+                }
+            ],
+
+            // РІВЕНЬ 2: Знаходження числа за його частиною (Число : Дріб)
+            2: [
+                {
+                    emoji: "🍰",
+                    type: "whole",
+                    story: "Іван з'їв <strong>6</strong> цукерок, що становить <span class='inline-flex items-center px-1.5 py-0.5 bg-emerald-100 rounded-lg text-emerald-800 font-extrabold'>2/3</span> усіх цукерок у коробці. Скільки всього цукерок було в коробці?",
+                    num: 6, fracNum: 2, fracDen: 3, unit: "цукерок"
+                },
+                {
+                    emoji: "🚲",
+                    type: "whole",
+                    story: "Велосипедист проїхав <strong>12</strong> км, і це становить <span class='inline-flex items-center px-1.5 py-0.5 bg-emerald-100 rounded-lg text-emerald-800 font-extrabold'>3/4</span> усього його шляху. Яка довжина всього шляху?",
+                    num: 12, fracNum: 3, fracDen: 4, unit: "км"
+                },
+                {
+                    emoji: "📚",
+                    type: "whole",
+                    story: "Софія прочитала <strong>10</strong> сторінок, що становить <span class='inline-flex items-center px-1.5 py-0.5 bg-emerald-100 rounded-lg text-emerald-800 font-extrabold'>2/5</span> усієї казки. Скільки всього сторінок у казці?",
+                    num: 10, fracNum: 2, fracDen: 5, unit: "сторінок"
+                },
+                {
+                    emoji: "🐱",
+                    type: "whole",
+                    story: "У притулку <strong>9</strong> рудих кошенят, що становить <span class='inline-flex items-center px-1.5 py-0.5 bg-emerald-100 rounded-lg text-emerald-800 font-extrabold'>3/5</span> усіх кошенят. Скільки всього кошенят у притулку?",
+                    num: 9, fracNum: 3, fracDen: 5, unit: "кошенят"
+                },
+                {
+                    emoji: "💵",
+                    type: "whole",
+                    story: "Блокнот коштує <strong>15</strong> гривень, і це <span class='inline-flex items-center px-1.5 py-0.5 bg-emerald-100 rounded-lg text-emerald-800 font-extrabold'>3/4</span> усіх грошей, які були в Каті. Скільки грошей було в Каті?",
+                    num: 15, fracNum: 3, fracDen: 4, unit: "грн"
+                },
+                {
+                    emoji: "🌳",
+                    type: "whole",
+                    story: "У саду росте <strong>8</strong> вишень, що становить <span class='inline-flex items-center px-1.5 py-0.5 bg-emerald-100 rounded-lg text-emerald-800 font-extrabold'>4/7</span> усіх дерев у саду. Скільки всього дерев росте в саду?",
+                    num: 8, fracNum: 4, fracDen: 7, unit: "дерев"
+                },
+                {
+                    emoji: "🥛",
+                    type: "whole",
+                    story: "У склянку налили <strong>6</strong> ложок соку, заповнивши <span class='inline-flex items-center px-1.5 py-0.5 bg-emerald-100 rounded-lg text-emerald-800 font-extrabold'>3/5</span> склянки. Скільки ложок соку вміщує повна склянка?",
+                    num: 6, fracNum: 3, fracDen: 5, unit: "ложок"
+                },
+                {
+                    emoji: "🎨",
+                    type: "whole",
+                    story: "У коробці лежить <strong>10</strong> кольорових олівців, що становить <span class='inline-flex items-center px-1.5 py-0.5 bg-emerald-100 rounded-lg text-emerald-800 font-extrabold'>5/6</span> усіх олівців. Скільки всього олівців у коробці?",
+                    num: 10, fracNum: 5, fracDen: 6, unit: "олівців"
+                },
+                {
+                    emoji: "🏊",
+                    type: "whole",
+                    story: "Плавець проплив <strong>14</strong> метрів, що становить <span class='inline-flex items-center px-1.5 py-0.5 bg-emerald-100 rounded-lg text-emerald-800 font-extrabold'>2/3</span> довжини басейну. Яка довжина всього басейну?",
+                    num: 14, fracNum: 2, fracDen: 3, unit: "метрів"
+                },
+                {
+                    emoji: "🍓",
+                    type: "whole",
+                    story: "Зібрали <strong>12</strong> кг полуниці, що становить <span class='inline-flex items-center px-1.5 py-0.5 bg-emerald-100 rounded-lg text-emerald-800 font-extrabold'>4/5</span> усього врожаю. Скільки кілограмів становить увесь урожай?",
+                    num: 12, fracNum: 4, fracDen: 5, unit: "кг"
+                }
+            ],
+
+            // РІВЕНЬ 3: Мікс завдань (5 на знаходження частини + 5 на знаходження цілого)
+            3: [
+                {
+                    emoji: "🍊",
+                    type: "part",
+                    story: "У пакеті було <strong>16</strong> мандаринів. Діти з'їли <span class='inline-flex items-center px-1.5 py-0.5 bg-amber-100 rounded-lg text-amber-900 font-extrabold'>3/4</span> усіх мандаринів. Скільки мандаринів з'їли діти?",
+                    num: 16, fracNum: 3, fracDen: 4, unit: "мандаринів"
+                },
+                {
+                    emoji: "🎈",
+                    type: "whole",
+                    story: "Надули <strong>9</strong> синіх кульок, що становить <span class='inline-flex items-center px-1.5 py-0.5 bg-amber-100 rounded-lg text-amber-900 font-extrabold'>3/4</span> усіх кульок для свята. Скільки всього кульок треба надути?",
+                    num: 9, fracNum: 3, fracDen: 4, unit: "кульок"
+                },
+                {
+                    emoji: "🚆",
+                    type: "whole",
+                    story: "Туристи пройшли пішки <strong>8</strong> км, що становить <span class='inline-flex items-center px-1.5 py-0.5 bg-amber-100 rounded-lg text-amber-900 font-extrabold'>2/5</span> усього маршруту. Яка довжина всього маршруту?",
+                    num: 8, fracNum: 2, fracDen: 5, unit: "км"
+                },
+                {
+                    emoji: "🧁",
+                    type: "part",
+                    story: "Бабуся спекла <strong>15</strong> пиріжків. Із них <span class='inline-flex items-center px-1.5 py-0.5 bg-amber-100 rounded-lg text-amber-900 font-extrabold'>3/5</span> — з вишнями. Скільки пиріжків з вишнями спекла бабуся?",
+                    num: 15, fracNum: 3, fracDen: 5, unit: "пиріжків"
+                },
+                {
+                    emoji: "🐟",
+                    type: "part",
+                    story: "В акваріумі плаває <strong>21</strong> рибка. Золоті рибки становлять <span class='inline-flex items-center px-1.5 py-0.5 bg-amber-100 rounded-lg text-amber-900 font-extrabold'>2/7</span> усіх рибок. Скільки золотих рибок в акваріумі?",
+                    num: 21, fracNum: 2, fracDen: 7, unit: "рибок"
+                },
+                {
+                    emoji: "🧩",
+                    type: "whole",
+                    story: "Денис склав <strong>12</strong> деталей пазла, і це <span class='inline-flex items-center px-1.5 py-0.5 bg-amber-100 rounded-lg text-amber-900 font-extrabold'>3/5</span> усього малюнка. Скільки всього деталей у пазлі?",
+                    num: 12, fracNum: 3, fracDen: 5, unit: "деталей"
+                },
+                {
+                    emoji: "🥕",
+                    type: "part",
+                    story: "Для салату взяли <strong>18</strong> морквин. Використали <span class='inline-flex items-center px-1.5 py-0.5 bg-amber-100 rounded-lg text-amber-900 font-extrabold'>2/3</span> від цієї кількості. Скільки морквин використали?",
+                    num: 18, fracNum: 2, fracDen: 3, unit: "морквин"
+                },
+                {
+                    emoji: "🏀",
+                    type: "whole",
+                    story: "Баскетболіст влучив у кошик <strong>6</strong> разів, що становить <span class='inline-flex items-center px-1.5 py-0.5 bg-amber-100 rounded-lg text-amber-900 font-extrabold'>3/5</span> усіх його кидків. Скільки всього кидків зробив гравець?",
+                    num: 6, fracNum: 3, fracDen: 5, unit: "кидків"
+                },
+                {
+                    emoji: "🖍️",
+                    type: "part",
+                    story: "У наборі <strong>24</strong> фломастери. <span class='inline-flex items-center px-1.5 py-0.5 bg-amber-100 rounded-lg text-amber-900 font-extrabold'>5/6</span> з них добре пишуть. Скільки фломастерів добре пишуть?",
+                    num: 24, fracNum: 5, fracDen: 6, unit: "фломастерів"
+                },
+                {
+                    emoji: "🌻",
+                    type: "whole",
+                    story: "На полі зацвіло <strong>10</strong> соняшників, що становить <span class='inline-flex items-center px-1.5 py-0.5 bg-amber-100 rounded-lg text-amber-900 font-extrabold'>2/3</span> усіх посаджених рослин. Скільки всього соняшників посадили?",
+                    num: 10, fracNum: 2, fracDen: 3, unit: "соняшників"
+                }
+            ]
+        };
+
+        // Стан програми
+        let currentLevel = 1;
+        let currentTaskIndex = 0;
+        let currentStep = 1; // Етапи розв'язання поточної задачі
+        let level3OperationChosen = false;
+
+        /**
+         * Перехід на головний екран вибору рівня
+         */
+        function goHome() {
+            document.getElementById('screen-menu').classList.remove('hidden');
+            document.getElementById('screen-trainer').classList.add('hidden');
+            document.getElementById('screen-complete').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+        }
+
+        /**
+         * Запуск обраного рівня
+         */
+        function startLevel(level) {
+            currentLevel = level;
+            currentTaskIndex = 0;
+
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-complete').classList.add('hidden');
+            document.getElementById('screen-trainer').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+
+            // Налаштування стилів та пам'ятки залежно від рівня
+            const badge = document.getElementById('level-badge');
+            const hintText = document.getElementById('algorithm-text');
+
+            if (level === 1) {
+                badge.textContent = "Рівень 1: Частина від числа";
+                badge.className = "px-3 py-1 rounded-full text-sm font-extrabold bg-blue-100 text-blue-700";
+                hintText.innerHTML = "<strong>Алгоритм:</strong> Щоб знайти частину від числа, треба <strong>число помножити (×) на дріб</strong>. Натуральне число записуємо зі знаменником <strong>1</strong>.";
+            } else if (level === 2) {
+                badge.textContent = "Рівень 2: Число за частиною";
+                badge.className = "px-3 py-1 rounded-full text-sm font-extrabold bg-emerald-100 text-emerald-700";
+                hintText.innerHTML = "<strong>Алгоритм:</strong> Щоб знайти число за його частиною, треба <strong>число поділити (:) на дріб</strong>. Ділення замінюємо на множення, а другий дріб <strong>перевертаємо</strong>!";
+            } else {
+                badge.textContent = "Рівень 3: Мікс задач";
+                badge.className = "px-3 py-1 rounded-full text-sm font-extrabold bg-amber-100 text-amber-800";
+                hintText.innerHTML = "<strong>Увага!</strong> Визнач, що шукаємо: <strong>частину</strong> (тоді <strong>×</strong> на дріб) чи <strong>все ціле число</strong> (тоді <strong>:</strong> на дріб).";
+            }
+
+            loadTask();
+        }
+
+        function restartLevel() {
+            startLevel(currentLevel);
+        }
+
+        /**
+         * Завантаження поточної задачі на екран
+         */
+        function loadTask() {
+            const task = TASKS_DB[currentLevel][currentTaskIndex];
+            currentStep = 1;
+            level3OperationChosen = false;
+
+            // Оновлення прогрес-бару
+            const totalTasks = TASKS_DB[currentLevel].length;
+            document.getElementById('task-counter').textContent = `Задача ${currentTaskIndex + 1} з ${totalTasks}`;
+            document.getElementById('progress-bar').style.width = `${((currentTaskIndex + 1) / totalTasks) * 100}%`;
+
+            // Умова задачі
+            document.getElementById('task-emoji').textContent = task.emoji;
+            document.getElementById('task-story').innerHTML = task.story;
+
+            // Скидання елементів інтерфейсу
+            hideFeedback();
+            document.getElementById('btn-next').classList.add('hidden');
+            document.getElementById('btn-check').classList.remove('hidden');
+            document.getElementById('btn-hint').classList.remove('hidden');
+
+            const choiceBox = document.getElementById('level3-choice-box');
+            const workspace = document.getElementById('equation-workspace');
+            const stepsContainer = document.getElementById('steps-container');
+            stepsContainer.innerHTML = "";
+
+            if (currentLevel === 3) {
+                // Спочатку учень обирає дію
+                choiceBox.classList.remove('hidden');
+                workspace.classList.add('hidden');
+            } else {
+                choiceBox.classList.add('hidden');
+                workspace.classList.remove('hidden');
+                renderStep1(task);
+            }
+        }
+
+        /**
+         * Обробка вибору дії у 3-му рівні
+         */
+        function selectOperation(chosenType) {
+            const task = TASKS_DB[currentLevel][currentTaskIndex];
+            if (chosenType === task.type) {
+                level3OperationChosen = true;
+                document.getElementById('level3-choice-box').classList.add('hidden');
+                document.getElementById('equation-workspace').classList.remove('hidden');
+                showFeedback(true, chosenType === 'part' 
+                    ? "Правильно! Шукаємо частину від числа, тому будемо множити (×)." 
+                    : "Правильно! Шукаємо все ціле число за його частиною, тому будемо ділити (:).");
+                renderStep1(task);
+            } else {
+                showFeedback(false, chosenType === 'part'
+                    ? "Подумай ще раз! У задачі вже відома частина (наприклад, кілька штук або км), а запитують скільки ВСЬОГО. Це пошук цілого (дія :)."
+                    : "Подумай ще раз! У задачі вже відомо скільки всього, а нам треба знайти лише частину від цього числа. Це дія множення (×).");
+                // Показуємо фідбек всередині choiceBox
+                const fb = document.getElementById('feedback-box');
+                document.getElementById('level3-choice-box').appendChild(fb);
+            }
+        }
+
+        /**
+         * Допоміжна функція для створення HTML-розмітки дробу з інпутами
+         */
+        function createFractionInputHTML(idNum, idDen, placeholderNum = "?", placeholderDen = "?") {
+            return `
+                <div class="fraction">
+                    <input type="number" id="${idNum}" class="math-input" placeholder="${placeholderNum}" inputmode="numeric">
+                    <div class="fraction-line"></div>
+                    <input type="number" id="${idDen}" class="math-input" placeholder="${placeholderDen}" inputmode="numeric">
+                </div>
+            `;
+        }
+
+        /**
+         * Допоміжна функція для створення статичного дробу (після перевірки кроку)
+         */
+        function createStaticFractionHTML(num, den, colorClass = "text-slate-800") {
+            return `
+                <div class="fraction ${colorClass}">
+                    <span class="px-2">${num}</span>
+                    <div class="fraction-line"></div>
+                    <span class="px-2">${den}</span>
+                </div>
+            `;
+        }
+
+        /**
+         * КРОК 1: Запис виразу (Число × Дріб  АБО  Число : Дріб)
+         */
+        function renderStep1(task) {
+            // Переконуємось, що feedback-box на своєму стандартному місці
+            const workspace = document.getElementById('equation-workspace');
+            const fb = document.getElementById('feedback-box');
+            workspace.insertBefore(fb, workspace.lastElementChild);
+
+            const container = document.getElementById('steps-container');
+            const sign = task.type === 'part' ? '×' : ':';
+            const signColor = task.type === 'part' ? 'text-blue-600' : 'text-emerald-600';
+
+            container.innerHTML = `
+                <div id="step-1-block" class="flex items-center gap-2 bg-white px-3 py-2 rounded-2xl border-2 border-blue-300 shadow-sm">
+                    <input type="number" id="s1-num" class="math-input" placeholder="?" inputmode="numeric">
+                    <span class="${signColor} text-3xl px-1">${sign}</span>
+                    ${createFractionInputHTML('s1-fnum', 's1-fden')}
+                </div>
+            `;
+            focusFirstEmptyInput();
+        }
+
+        /**
+         * КРОК 2:
+         * Для множення (part): записуємо число у вигляді дробу (Число/1 × Дріб)
+         * Для ділення (whole): замінюємо ділення на множення та перевертаємо дріб (Число × Перевернутий дріб)
+         */
+        function renderStep2(task) {
+            const container = document.getElementById('steps-container');
+            
+            // Замінюємо Крок 1 на статичний зафіксований текст
+            const sign = task.type === 'part' ? '×' : ':';
+            document.getElementById('step-1-block').outerHTML = `
+                <div class="flex items-center gap-1.5 text-slate-700">
+                    <span>${task.num}</span>
+                    <span>${sign}</span>
+                    ${createStaticFractionHTML(task.fracNum, task.fracDen)}
+                </div>
+            `;
+
+            if (task.type === 'part') {
+                // Алгоритм 1: число записуємо як дріб зі знаменником 1
+                container.insertAdjacentHTML('beforeend', `
+                    <span class="text-slate-400">=</span>
+                    <div id="step-2-block" class="flex items-center gap-2 bg-white px-3 py-2 rounded-2xl border-2 border-blue-300 shadow-sm">
+                        ${createFractionInputHTML('s2-num1', 's2-den1')}
+                        <span class="text-blue-600 text-3xl px-1">×</span>
+                        ${createFractionInputHTML('s2-num2', 's2-den2')}
+                    </div>
+                `);
+            } else {
+                // Алгоритм 2: заміна ділення на множення і перевертання дробу
+                container.insertAdjacentHTML('beforeend', `
+                    <span class="text-slate-400">=</span>
+                    <div id="step-2-block" class="flex items-center gap-2 bg-white px-3 py-2 rounded-2xl border-2 border-emerald-300 shadow-sm">
+                        <input type="number" id="s2-whole" class="math-input" placeholder="?" inputmode="numeric">
+                        <span class="text-emerald-600 text-3xl px-1">×</span>
+                        ${createFractionInputHTML('s2-fnum', 's2-fden')}
+                    </div>
+                `);
+            }
+            focusFirstEmptyInput();
+        }
+
+        /**
+         * КРОК 3:
+         * Для множення (part): результат множення чисельників і знаменників (Чисельник / Знаменник)
+         * Для ділення (whole): число записуємо як дріб зі знаменником 1 (Число/1 × Перевернутий дріб)
+         */
+        function renderStep3(task) {
+            const container = document.getElementById('steps-container');
+
+            if (task.type === 'part') {
+                // Фіксуємо Крок 2 для part
+                document.getElementById('step-2-block').outerHTML = `
+                    <div class="flex items-center gap-1.5 text-slate-700">
+                        ${createStaticFractionHTML(task.num, 1)}
+                        <span>×</span>
+                        ${createStaticFractionHTML(task.fracNum, task.fracDen)}
+                    </div>
+                `;
+
+                // Додаємо Крок 3: результат множення дробів
+                container.insertAdjacentHTML('beforeend', `
+                    <span class="text-slate-400">=</span>
+                    <div id="step-3-block" class="flex items-center gap-2 bg-white px-3 py-2 rounded-2xl border-2 border-blue-300 shadow-sm">
+                        ${createFractionInputHTML('s3-resnum', 's3-resden')}
+                    </div>
+                `);
+            } else {
+                // Фіксуємо Крок 2 для whole (Число × Перевернутий дріб)
+                document.getElementById('step-2-block').outerHTML = `
+                    <div class="flex items-center gap-1.5 text-slate-700">
+                        <span>${task.num}</span>
+                        <span>×</span>
+                        ${createStaticFractionHTML(task.fracDen, task.fracNum)}
+                    </div>
+                `;
+
+                // Додаємо Крок 3: записуємо число як дріб зі знаменником 1
+                container.insertAdjacentHTML('beforeend', `
+                    <span class="text-slate-400">=</span>
+                    <div id="step-3-block" class="flex items-center gap-2 bg-white px-3 py-2 rounded-2xl border-2 border-emerald-300 shadow-sm">
+                        ${createFractionInputHTML('s3-num1', 's3-den1')}
+                        <span class="text-emerald-600 text-3xl px-1">×</span>
+                        ${createFractionInputHTML('s3-num2', 's3-den2')}
+                    </div>
+                `);
+            }
+            focusFirstEmptyInput();
+        }
+
+        /**
+         * КРОК 4:
+         * Для множення (part): остаточний цілий результат (ділимо чисельник на знаменник)
+         * Для ділення (whole): результат множення дробів (Чисельник / Знаменник)
+         */
+        function renderStep4(task) {
+            const container = document.getElementById('steps-container');
+
+            if (task.type === 'part') {
+                const prodNum = task.num * task.fracNum;
+                const prodDen = task.fracDen;
+
+                document.getElementById('step-3-block').outerHTML = `
+                    <div class="flex items-center text-slate-700">
+                        ${createStaticFractionHTML(prodNum, prodDen)}
+                    </div>
+                `;
+
+                container.insertAdjacentHTML('beforeend', `
+                    <span class="text-slate-400">=</span>
+                    <div id="step-4-block" class="flex items-center gap-2 bg-white px-3 py-2 rounded-2xl border-2 border-blue-400 shadow-sm">
+                        <input type="number" id="s4-final" class="math-input !w-20" placeholder="?" inputmode="numeric">
+                        <span class="text-base sm:text-lg text-slate-500 font-bold">(${task.unit})</span>
+                    </div>
+                `);
+            } else {
+                // Фіксуємо Крок 3 для whole
+                document.getElementById('step-3-block').outerHTML = `
+                    <div class="flex items-center gap-1.5 text-slate-700">
+                        ${createStaticFractionHTML(task.num, 1)}
+                        <span>×</span>
+                        ${createStaticFractionHTML(task.fracDen, task.fracNum)}
+                    </div>
+                `;
+
+                // Додаємо Крок 4: результат множення чисельників і знаменників
+                container.insertAdjacentHTML('beforeend', `
+                    <span class="text-slate-400">=</span>
+                    <div id="step-4-block" class="flex items-center gap-2 bg-white px-3 py-2 rounded-2xl border-2 border-emerald-300 shadow-sm">
+                        ${createFractionInputHTML('s4-resnum', 's4-resden')}
+                    </div>
+                `);
+            }
+            focusFirstEmptyInput();
+        }
+
+        /**
+         * КРОК 5 (Тільки для ділення - whole): остаточний цілий результат
+         */
+        function renderStep5Whole(task) {
+            const container = document.getElementById('steps-container');
+            const prodNum = task.num * task.fracDen;
+            const prodDen = task.fracNum;
+
+            document.getElementById('step-4-block').outerHTML = `
+                <div class="flex items-center text-slate-700">
+                    ${createStaticFractionHTML(prodNum, prodDen)}
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', `
+                <span class="text-slate-400">=</span>
+                <div id="step-5-block" class="flex items-center gap-2 bg-white px-3 py-2 rounded-2xl border-2 border-emerald-400 shadow-sm">
+                    <input type="number" id="s5-final" class="math-input !w-20" placeholder="?" inputmode="numeric">
+                    <span class="text-base sm:text-lg text-slate-500 font-bold">(${task.unit})</span>
+                </div>
+            `);
+            focusFirstEmptyInput();
+        }
+
+        /**
+         * Перевірка введених значень на поточному етапі
+         */
+        function checkCurrentStep() {
+            const task = TASKS_DB[currentLevel][currentTaskIndex];
+
+            // Допоміжна функція перевірки одного поля
+            const validateField = (id, expectedValue) => {
+                const el = document.getElementById(id);
+                const val = parseInt(el.value, 10);
+                if (val === expectedValue) {
+                    el.classList.remove('incorrect');
+                    el.classList.add('correct');
+                    return true;
+                } else {
+                    el.classList.remove('correct');
+                    el.classList.add('incorrect');
+                    return false;
+                }
+            };
+
+            if (currentStep === 1) {
+                const ok1 = validateField('s1-num', task.num);
+                const ok2 = validateField('s1-fnum', task.fracNum);
+                const ok3 = validateField('s1-fden', task.fracDen);
+
+                if (ok1 && ok2 && ok3) {
+                    currentStep = 2;
+                    showFeedback(true, task.type === 'part' 
+                        ? "Чудово! Тепер запиши натуральне число у вигляді дробу зі знаменником 1." 
+                        : "Молодець! Тепер заміни ділення на множення, а другий дріб переверни.");
+                    renderStep2(task);
+                } else {
+                    showFeedback(false, "Перевір уважно числа з умови задачі: спочатку записуємо число, а потім дріб.");
+                }
+                return;
+            }
+
+            if (currentStep === 2) {
+                if (task.type === 'part') {
+                    const ok1 = validateField('s2-num1', task.num);
+                    const ok2 = validateField('s2-den1', 1);
+                    const ok3 = validateField('s2-num2', task.fracNum);
+                    const ok4 = validateField('s2-den2', task.fracDen);
+
+                    if (ok1 && ok2 && ok3 && ok4) {
+                        currentStep = 3;
+                        showFeedback(true, "Правильно! Тепер перемнож чисельники (зверху) та знаменники (знизу).");
+                        renderStep3(task);
+                    } else {
+                        showFeedback(false, `Підказка: число ${task.num} записується як дріб ${task.num}/1, а другий дріб переписуємо без змін.`);
+                    }
+                } else {
+                    const ok1 = validateField('s2-whole', task.num);
+                    const ok2 = validateField('s2-fnum', task.fracDen); // Перевернутий!
+                    const ok3 = validateField('s2-fden', task.fracNum);
+
+                    if (ok1 && ok2 && ok3) {
+                        currentStep = 3;
+                        showFeedback(true, "Супер! Дріб перевернули правильно. Тепер запиши натуральне число як дріб зі знаменником 1.");
+                        renderStep3(task);
+                    } else {
+                        showFeedback(false, `Не забудь перевернути дріб при заміні ділення на множення! Було ${task.fracNum}/${task.fracDen}, а стане навпаки.`);
+                    }
+                }
+                return;
+            }
+
+            if (currentStep === 3) {
+                if (task.type === 'part') {
+                    const expectedNum = task.num * task.fracNum;
+                    const expectedDen = 1 * task.fracDen;
+                    const ok1 = validateField('s3-resnum', expectedNum);
+                    const ok2 = validateField('s3-resden', expectedDen);
+
+                    if (ok1 && ok2) {
+                        currentStep = 4;
+                        showFeedback(true, `Вірно! Тепер поділи верхнє число (${expectedNum}) на нижнє (${expectedDen}), щоб отримати відповідь.`);
+                        renderStep4(task);
+                    } else {
+                        showFeedback(false, `Помнож верхні числа (${task.num} × ${task.fracNum}) та нижні числа (1 × ${task.fracDen}).`);
+                    }
+                } else {
+                    const ok1 = validateField('s3-num1', task.num);
+                    const ok2 = validateField('s3-den1', 1);
+                    const ok3 = validateField('s3-num2', task.fracDen);
+                    const ok4 = validateField('s3-den2', task.fracNum);
+
+                    if (ok1 && ok2 && ok3 && ok4) {
+                        currentStep = 4;
+                        showFeedback(true, "Так тримати! Тепер перемнож чисельники та знаменники.");
+                        renderStep4(task);
+                    } else {
+                        showFeedback(false, `Запиши число ${task.num} у вигляді дробу ${task.num}/1, а перевернутий дріб ${task.fracDen}/${task.fracNum} перепиши поруч.`);
+                    }
+                }
+                return;
+            }
+
+            if (currentStep === 4) {
+                if (task.type === 'part') {
+                    const finalAnswer = (task.num * task.fracNum) / task.fracDen;
+                    const ok = validateField('s4-final', finalAnswer);
+
+                    if (ok) {
+                        finishTask(finalAnswer, task.unit);
+                    } else {
+                        const top = task.num * task.fracNum;
+                        showFeedback(false, `Поділи ${top} на ${task.fracDen}. Скільки вийде?`);
+                    }
+                } else {
+                    const expectedNum = task.num * task.fracDen;
+                    const expectedDen = 1 * task.fracNum;
+                    const ok1 = validateField('s4-resnum', expectedNum);
+                    const ok2 = validateField('s4-resden', expectedDen);
+
+                    if (ok1 && ok2) {
+                        currentStep = 5;
+                        showFeedback(true, `Чудово! Залишився останній крок: поділи ${expectedNum} на ${expectedDen}.`);
+                        renderStep5Whole(task);
+                    } else {
+                        showFeedback(false, `Помнож чисельники (${task.num} × ${task.fracDen}) та знаменники (1 × ${task.fracNum}).`);
+                    }
+                }
+                return;
+            }
+
+            if (currentStep === 5 && task.type === 'whole') {
+                const finalAnswer = (task.num * task.fracDen) / task.fracNum;
+                const ok = validateField('s5-final', finalAnswer);
+
+                if (ok) {
+                    finishTask(finalAnswer, task.unit);
+                } else {
+                    const top = task.num * task.fracDen;
+                    showFeedback(false, `Поділи ${top} на ${task.fracNum}. Скільки вийде?`);
+                }
+            }
+        }
+
+        /**
+         * Завершення поточної задачі
+         */
+        function finishTask(answer, unit) {
+            const lastBlockId = currentStep === 4 ? 'step-4-block' : 'step-5-block';
+            document.getElementById(lastBlockId).outerHTML = `
+                <div class="px-4 py-1.5 bg-emerald-100 text-emerald-800 rounded-xl border-2 border-emerald-400">
+                    ${answer} <span class="text-base font-bold">${unit}</span>
+                </div>
+            `;
+
+            showFeedback(true, `🎉 Браво! Задачу розв'язано повністю! Відповідь: ${answer} ${unit}.`);
+            document.getElementById('btn-check').classList.add('hidden');
+            document.getElementById('btn-hint').classList.add('hidden');
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        /**
+         * Перехід до наступної задачі або екрану перемоги
+         */
+        function nextTask() {
+            currentTaskIndex++;
+            if (currentTaskIndex < TASKS_DB[currentLevel].length) {
+                loadTask();
+            } else {
+                document.getElementById('screen-trainer').classList.add('hidden');
+                document.getElementById('screen-complete').classList.remove('hidden');
+                document.getElementById('complete-message').textContent = 
+                    `Ти чудово відпрацював алгоритм на всіх 10 задачах (Рівень ${currentLevel})!`;
+            }
+        }
+
+        /**
+         * Кнопка підказки до поточного кроку
+         */
+        function showStepHint() {
+            const task = TASKS_DB[currentLevel][currentTaskIndex];
+            let hint = "";
+
+            if (currentStep === 1) {
+                hint = `Подивись в умову задачі: число дорівнює ${task.num}, а дріб — ${task.fracNum}/${task.fracDen}. Впиши їх у порожні клітинки.`;
+            } else if (currentStep === 2) {
+                if (task.type === 'part') {
+                    hint = `Щоб помножити число ${task.num} на дріб, запиши ${task.num} у чисельник (зверху), а 1 у знаменник (знизу). Другий дріб залишається ${task.fracNum}/${task.fracDen}.`;
+                } else {
+                    hint = `Перепиши число ${task.num}, а дріб ${task.fracNum}/${task.fracDen} переверни догори дриґом: зверху напиши ${task.fracDen}, а знизу ${task.fracNum}.`;
+                }
+            } else if (currentStep === 3) {
+                if (task.type === 'part') {
+                    hint = `Помнож верхні числа: ${task.num} × ${task.fracNum} = ${task.num * task.fracNum}. І нижні числа: 1 × ${task.fracDen} = ${task.fracDen}.`;
+                } else {
+                    hint = `Запиши число ${task.num} у вигляді дробу: зверху ${task.num}, знизу 1. А поруч запиши перевернутий дріб ${task.fracDen}/${task.fracNum}.`;
+                }
+            } else if (currentStep === 4) {
+                if (task.type === 'part') {
+                    const top = task.num * task.fracNum;
+                    hint = `Риска дробу означає ділення. Поділи ${top} на ${task.fracDen}, вийде ${top / task.fracDen}.`;
+                } else {
+                    hint = `Помнож верхні числа: ${task.num} × ${task.fracDen} = ${task.num * task.fracDen}. І нижні числа: 1 × ${task.fracNum} = ${task.fracNum}.`;
+                }
+            } else if (currentStep === 5) {
+                const top = task.num * task.fracDen;
+                hint = `Риска дробу означає ділення. Поділи ${top} на ${task.fracNum}, вийде ${top / task.fracNum}.`;
+            }
+
+            showFeedback(true, "💡 Підказка: " + hint);
+        }
+
+        /**
+         * Відображення повідомлення зворотного зв'язку
+         */
+        function showFeedback(isSuccess, message) {
+            const box = document.getElementById('feedback-box');
+            const icon = document.getElementById('feedback-icon');
+            const text = document.getElementById('feedback-text');
+
+            box.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-red-50', 'text-red-800', 'border-red-200');
+            box.classList.add('border-2');
+
+            if (isSuccess) {
+                box.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+                icon.textContent = "🌟";
+            } else {
+                box.classList.add('bg-red-50', 'text-red-800', 'border-red-200');
+                icon.textContent = "🤔";
+            }
+            text.textContent = message;
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-box').classList.add('hidden');
+        }
+
+        /**
+         * Автоматичний фокус на першому порожньому полі та підтримка клавіші Enter
+         */
+        function focusFirstEmptyInput() {
+            setTimeout(() => {
+                const inputs = document.querySelectorAll('#steps-container input');
+                if (inputs.length > 0) {
+                    inputs[0].focus();
+                }
+            }, 50);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const btnCheck = document.getElementById('btn-check');
+                const btnNext = document.getElementById('btn-next');
+                if (!btnNext.classList.contains('hidden')) {
+                    nextTask();
+                } else if (!btnCheck.classList.contains('hidden')) {
+                    checkCurrentStep();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
